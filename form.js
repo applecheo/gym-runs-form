@@ -37,7 +37,6 @@
     );
     at('message').textContent = off ? 'No gym & runs this week.' : '';
     at('rows').replaceChildren(...(off ? [] : state.activities.map(([name], a) => row(name, week, marks[a]))));
-    drawRest();
     drawSave();
   }
 
@@ -55,32 +54,11 @@
       select.onchange = () => {
         marks[slot] = select.value;
         select.dataset.filled = String(select.value !== '');
-        drawRest();
-        drawSave();
+            drawSave();
       };
       return select;
     });
     return make('section', {}, make('h2', { textContent: name }), make('div', {}, ...selects));
-  }
-
-  function drawRest() {
-    const { off, marks } = weeks[shown];
-    const anyLeft = !off && marks.flat().includes('');
-    at('rest').replaceChildren(
-      ...(anyLeft
-        ? state.excuses.map((excuse) =>
-            make('button', {
-              type: 'button',
-              textContent: `${excuse} for the rest`,
-              onclick: () => {
-                weeks[shown].marks = marks.map((slots) => slots.map((mark) => mark || excuse));
-                draw();
-                at('save').focus();
-              },
-            }),
-          )
-        : []),
-    );
   }
 
   function drawSave() {
