@@ -7,6 +7,9 @@
     return element;
   };
   const state = readState(location.hash);
+  // Telegram's own bar and background, to match the page.
+  telegram?.setHeaderColor?.('#EEF1F4');
+  telegram?.setBackgroundColor?.('#EEF1F4');
   telegram?.ready();
   if (!state) {
     at('message').textContent = 'Close this and send /gym to open it again.';
