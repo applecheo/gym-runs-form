@@ -1,5 +1,5 @@
 (() => {
-  const state = openPage('/update');
+  const state = openPage('/attendance');
   if (!state) return;
   const before = openTraining(state, Date.now());
   const draft = structuredClone(before);

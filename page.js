@@ -15,6 +15,9 @@ function openPage(command) {
   telegram?.setHeaderColor?.('#EEF1F4');
   telegram?.setBackgroundColor?.('#EEF1F4');
   telegram?.ready();
+  // It opens at half height otherwise. Scrolling the page also mustn't drag the form closed.
+  telegram?.expand?.();
+  if (telegram?.isVersionAtLeast?.('7.7')) telegram.disableVerticalSwipes();
   const state = readState(location.hash);
   if (!state) at('message').textContent = `Close this and send ${command} to open it again.`;
   return state;
