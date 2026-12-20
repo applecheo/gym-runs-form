@@ -6,12 +6,6 @@ const OTHERS = 'Others';
 const ANSWERS = ['Coming', 'Coming, but late', 'MC'];
 const sessionStart = ({ date, start }) => Date.parse(`${date}T${start}:00+08:00`);
 
-/** "Tue 5 Jan, 7:30 pm" */
-function sessionText({ date, start }) {
-  const [hour, minute] = start.split(':').map(Number);
-  return `${dayText(date)}, ${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
-}
-
 const periodText = ({ from, to }) => (from === to ? dayText(from) : `${dayText(from)} to ${dayText(to)}`);
 const isLate = (session, now) => now >= sessionStart(session) - DAY;
 

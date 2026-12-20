@@ -23,7 +23,17 @@ function openPage(command) {
   return state;
 }
 
-/** Two buttons that switch what's shown. `labels` are [bold, small] pairs. */
+/** A labelled control that fills the width. */
+const field = (label, control) => make('label', {}, make('span', { textContent: label }), control);
+
+/** Something saved, with a button to remove it. Nothing is removed until Save. */
+function removable(name, detail, isRemoved, toggle) {
+  const remove = make('button', { type: 'button', textContent: isRemoved ? 'Keep' : 'Remove', onclick: toggle });
+  remove.setAttribute('aria-label', `${remove.textContent} ${name}`);
+  return make('div', { className: 'period' }, make('span', {}, make('strong', { textContent: name }), make('br'), isRemoved ? 'Will be removed' : detail), remove);
+}
+
+/** Buttons that switch what's shown. `labels` are [bold, small] pairs. */
 function drawTabs(labels, shown, show) {
   at('tabs').replaceChildren(
     ...labels.map(([name, detail], i) => {
@@ -47,6 +57,11 @@ function allowSave(hasChanges) {
 
 /** Sends one message to the bot, and Telegram closes the form. */
 function send(data) {
+  // Telegram refuses more, and would close the form without sending.
+  if (new TextEncoder().encode(data).length > 4096) {
+    at('message').textContent = 'Too much text to send. Shorten some notes.';
+    return;
+  }
   telegram?.disableClosingConfirmation?.();
   telegram.sendData(data);
 }

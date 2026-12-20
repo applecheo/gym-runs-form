@@ -20,9 +20,6 @@
     allowSave(hasChanges(before, draft));
   }
 
-  /** A labelled control that fills the width. */
-  const field = (label, control) => make('label', {}, make('span', { textContent: label }), control);
-
   function noteField(target) {
     const input = make('input', { type: 'text', maxLength: 60, value: target.note });
     input.oninput = () => {
@@ -59,16 +56,12 @@
   }
 
   function awayRows() {
-    const periods = draft.away.map((period) => {
-      const toggle = make('button', { type: 'button', textContent: period.removed ? 'Keep' : 'Remove' });
-      toggle.setAttribute('aria-label', `${toggle.textContent} ${periodText(period)}`);
-      toggle.onclick = () => {
+    const periods = draft.away.map((period) =>
+      removable(periodText(period), period.note ? `${period.reason}: ${period.note}` : period.reason, period.removed, () => {
         period.removed = !period.removed;
         draw();
-      };
-      const why = period.note ? `${period.reason}: ${period.note}` : period.reason;
-      return make('div', { className: 'period' }, make('span', {}, make('strong', { textContent: periodText(period) }), make('br'), period.removed ? 'Will be removed' : why), toggle);
-    });
+      }),
+    );
 
     const { adding } = draft;
     const today = todayInSingapore(Date.now());

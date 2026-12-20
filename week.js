@@ -47,3 +47,9 @@ function changes(before, after) {
   const changed = after.filter(({ marks }, i) => JSON.stringify(marks) !== JSON.stringify(before[i].marks));
   return changed.length === 0 ? null : JSON.stringify({ weeks: Object.fromEntries(changed.map(({ week, marks }) => [week, marks])) });
 }
+
+/** "Tue 5 Jan, 7:30 pm" */
+function sessionText({ date, start }) {
+  const [hour, minute] = start.split(':').map(Number);
+  return `${dayText(date)}, ${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+}
