@@ -1,21 +1,6 @@
 (() => {
-  const telegram = window.Telegram?.WebApp;
-  const at = (id) => document.getElementById(id);
-  const make = (tag, props = {}, ...children) => {
-    const element = Object.assign(document.createElement(tag), props);
-    element.append(...children);
-    return element;
-  };
-  const state = readState(location.hash);
-  // Telegram's own bar and background, to match the page.
-  telegram?.setHeaderColor?.('#EEF1F4');
-  telegram?.setBackgroundColor?.('#EEF1F4');
-  telegram?.ready();
-  if (!state) {
-    at('message').textContent = 'Close this and send /gym to open it again.';
-    return;
-  }
-
+  const state = openPage('/gym');
+  if (!state) return;
   const before = openWeeks(state, Date.now());
   const weeks = structuredClone(before);
   let shown = 0;
@@ -26,21 +11,13 @@
 
   function draw() {
     const { week, off, marks } = weeks[shown];
-    at('weeks').replaceChildren(
-      ...weeks.map((other, i) => {
-        const tab = make('button', { type: 'button' }, make('strong', { textContent: ['This week', 'Last week'][i] || 'Earlier' }), weekText(other.week));
-        tab.setAttribute('aria-pressed', String(i === shown));
-        tab.onclick = () => {
-          shown = i;
-          draw();
-          at('weeks').children[i].focus();
-        };
-        return tab;
-      }),
-    );
+    drawTabs(weeks.map((other, i) => [['This week', 'Last week'][i] || 'Earlier', weekText(other.week)]), shown, (i) => {
+      shown = i;
+      draw();
+    });
     at('message').textContent = off ? 'No gym & runs this week.' : '';
     at('rows').replaceChildren(...(off ? [] : state.activities.map(([name], a) => row(name, week, marks[a]))));
-    drawSave();
+    allowSave(changes(before, weeks) !== null);
   }
 
   function row(name, week, marks) {
@@ -57,24 +34,13 @@
       select.onchange = () => {
         marks[slot] = select.value;
         select.dataset.filled = String(select.value !== '');
-            drawSave();
+        allowSave(changes(before, weeks) !== null);
       };
       return select;
     });
-    return make('section', {}, make('h2', { textContent: name }), make('div', {}, ...selects));
+    return make('section', {}, make('h2', { textContent: name }), make('div', { className: 'pair' }, ...selects));
   }
 
-  function drawSave() {
-    const data = changes(before, weeks);
-    at('save').disabled = data === null;
-    if (data === null) telegram?.disableClosingConfirmation?.();
-    else telegram?.enableClosingConfirmation?.();
-  }
-
-  at('save').onclick = () => {
-    telegram?.disableClosingConfirmation?.();
-    // Sends one message to the bot, and Telegram closes the form.
-    telegram.sendData(changes(before, weeks));
-  };
+  at('save').onclick = () => send(changes(before, weeks));
   draw();
 })();

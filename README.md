@@ -1,3 +1,3 @@
-# Gym & runs form
+# Team bot forms
 
-A small form a Telegram bot opens inside the chat. The bot fills it in through the address, after the `#`, and Save sends the answers back to the bot. The page stores nothing.
+Two small forms a Telegram bot opens inside the chat: gym & runs (`index.html`) and training (`training.html`). The bot fills them in through the address, after the `#`, and Save sends the answers back to the bot. The pages store nothing.
