@@ -77,7 +77,7 @@
   function sessionRows() {
     const today = todayInSingapore(Date.now());
     const thisWeek = weekOf(today);
-    const weeks = Array.from({ length: NEW_WEEKS }, (_, i) => addDays(thisWeek, 7 * i)).filter((week) => !draft.off.some((other) => other.week === week));
+    const weeks = Array.from({ length: NEW_WEEKS }, (_, i) => addDays(thisWeek, 7 * i)).filter((week) => !draft.gymWeeks.some((other) => other.week === week));
     return [
       ...draft.sessions.map((session) =>
         make(
@@ -103,19 +103,42 @@
           field('Starts', input('time', draft.addSession.start, (start) => (draft.addSession.start = start))),
         ),
       ),
-      make(
-        'section',
-        {},
-        make('h2', { textContent: 'Weeks with no gym & runs' }),
-        ...draft.off.map((off) =>
-          removable(weekText(off.week), 'No gym & runs', off.removed, () => {
-            off.removed = !off.removed;
-            draw();
-          }),
-        ),
-        field('Add a week', choice('Add a week', [['None', ''], ...weeks.map((week) => [weekText(week), week])], draft.addOff, (week) => (draft.addOff = week))),
-      ),
+      ...(state.activities ? [gymWeekRows(weeks)] : []),
     ];
+  }
+
+  function gymWeekRows(weeks) {
+    const usual = state.activities.map(([name, number]) => `${number} ${name}`).join(', ');
+    const { addGym } = draft;
+    const picker = choice('Change a week', [['None', ''], ...weeks.map((week) => [weekText(week), week])], addGym.week, (week) => {
+      Object.assign(addGym, { week, needed: [...before.addGym.needed] });
+      draw();
+      at('pick-week').focus();
+    });
+    picker.id = 'pick-week';
+    return make(
+      'section',
+      {},
+      make('h2', { textContent: 'Gym & runs' }),
+      make('p', { textContent: `Usually ${usual}. All 0 is a week off.` }),
+      ...draft.gymWeeks.map((gymWeek) => make('div', {}, make('h3', { textContent: weekText(gymWeek.week) }), numbers(gymWeek))),
+      field('Change a week', picker),
+      ...(addGym.week ? [numbers(addGym)] : []),
+    );
+  }
+
+  /** How many of each that week needs, up to the usual number. */
+  function numbers({ week, needed }) {
+    return make(
+      'div',
+      { className: 'pair' },
+      ...state.activities.map(([name, usual], i) =>
+        field(
+          name,
+          choice(`${name}, ${weekText(week)}`, Array.from({ length: usual + 1 }, (_, number) => [String(number), String(number)]), String(needed[i]), (number) => (needed[i] = Number(number))),
+        ),
+      ),
+    );
   }
 
   function playerRows() {

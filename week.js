@@ -35,7 +35,8 @@ function openWeeks(state, now) {
     .map((week) => ({
       week,
       off: state.off.includes(week),
-      marks: state.activities.map(([, target], a) => Array.from({ length: target }, (_, slot) => state.weeks[week]?.[a]?.[slot] || '')),
+      // A captain can ask for fewer than usual. A button from before that has no `needed`.
+      marks: state.activities.map(([, usual], a) => Array.from({ length: state.needed?.[week]?.[a] ?? usual }, (_, slot) => state.weeks[week]?.[a]?.[slot] || '')),
     }));
 }
 

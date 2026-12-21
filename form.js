@@ -16,7 +16,7 @@
       draw();
     });
     at('message').textContent = off ? 'No gym & runs this week.' : '';
-    at('rows').replaceChildren(...(off ? [] : state.activities.map(([name], a) => row(name, week, marks[a]))));
+    at('rows').replaceChildren(...(off ? [] : state.activities.flatMap(([name], a) => (marks[a].length > 0 ? [row(name, week, marks[a])] : []))));
     allowSave(changes(before, weeks) !== null);
   }
 

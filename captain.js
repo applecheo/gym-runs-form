@@ -8,7 +8,8 @@ const ANSWER_NAMES = ['Not answered', 'Coming', 'Coming, but late', 'MC', "Can't
 const PLAIN_MARKS = ['Yes', 'No', 'MC', 'Excused'];
 
 function openCaptain(state) {
-  const { names, me, unlinked, words, check, sessions, off } = state;
+  // A button from before gym & runs weeks could be changed has no `activities`, and gets no such section.
+  const { names, me, unlinked, words, check, sessions, activities = [], gym = [] } = state;
   return {
     check: check && {
       date: check[0],
@@ -21,8 +22,8 @@ function openCaptain(state) {
     },
     sessions: sessions.map(([date, start, cancelled]) => ({ date, start, cancelled: cancelled === 1 })),
     addSession: { date: '', start: '' },
-    off: off.map((week) => ({ week, removed: false })),
-    addOff: '',
+    gymWeeks: gym.map(([week, needed]) => ({ week, needed })),
+    addGym: { week: '', needed: activities.map(([, usual]) => usual) },
     players: names.map((name, i) => ({ name, isLinked: !unlinked.includes(i), action: '' })).filter((_, i) => i !== me),
     addPlayer: '',
   };
@@ -47,7 +48,9 @@ function captainProblem(before, after, isChecking) {
   const { date, start } = after.addSession;
   if (Boolean(date) !== Boolean(start)) return { tab: 1, text: 'Pick a date and a time for the new session.' };
   if (date && after.sessions.some((session) => session.date === date)) return { tab: 1, text: `${dayText(date)} already has a session. Change that one.` };
-  return after.sessions.some((session) => !session.start) ? { tab: 1, text: 'Pick a time for each session.' } : undefined;
+  if (after.sessions.some((session) => !session.start)) return { tab: 1, text: 'Pick a time for each session.' };
+  const { week, needed } = after.addGym;
+  return week && isSame(needed, before.addGym.needed) ? { tab: 1, text: `${weekText(week)}: change at least one number.` } : undefined;
 }
 
 /** What Save sends: only what changed, and the marks only from the Check tab. */
@@ -64,7 +67,7 @@ function captainData(before, after, isChecking) {
         ...after.sessions.filter((session, i) => !isSame(session, before.sessions[i])).map(({ date, start, cancelled }) => [date, start, cancelled ? 'Cancelled' : 'Open']),
         ...(after.addSession.date ? [[after.addSession.date, after.addSession.start, 'Open']] : []),
       ],
-      off: [...after.off.filter(({ removed }) => removed).map(({ week }) => [week, false]), ...(after.addOff ? [[after.addOff, true]] : [])],
+      gym: [...after.gymWeeks.filter((gymWeek, i) => !isSame(gymWeek, before.gymWeeks[i])), ...(after.addGym.week ? [after.addGym] : [])].map(({ week, needed }) => [week, needed]),
       add: after.addPlayer.trim() ? [after.addPlayer.trim()] : [],
       link: named('link'),
       remove: named('remove'),
